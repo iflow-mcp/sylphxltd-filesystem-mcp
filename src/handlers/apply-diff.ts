@@ -24,7 +24,7 @@ export async function handleApplyDiffInternal(
   } catch (error) {
     const errorMessage =
       error instanceof Error
-        ? formatFileProcessingError(error, resolvedPath, filePath, deps.projectRoot)
+        ? formatFileProcessingError(error, resolvedPath, filePath)
         : `Unknown error occurred while processing ${filePath}`;
 
     return {
@@ -49,9 +49,8 @@ async function applyDiffsToContent(
     start_line: number;
     end_line: number;
   }[],
-  filePath: string,
 ): Promise<string> {
-  const result = applyDiffsToFileContent(originalContent, diffs, filePath);
+  const result = applyDiffsToFileContent(originalContent, diffs);
   if (!result.success) {
     throw new Error(result.error || 'Failed to apply diffs');
   }
@@ -78,7 +77,7 @@ export async function handleApplyDiff(
       deps.path.resolve(deps.projectRoot, filePath),
       'utf8',
     );
-    const newContent = await applyDiffsToContent(originalContent, diffs, filePath);
+    const newContent = await applyDiffsToContent(originalContent, diffs);
     const result = await handleApplyDiffInternal(filePath, newContent, deps);
     results.push(...result.results);
   }
